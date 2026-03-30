@@ -33,6 +33,7 @@ distribution_file_plastic <- paste0("distribution_", file_normal_data_plastic)
 
 param_line <- find.params(filename = file_normal_data)
 
+# summary data set without plasticity
 data_no_plast <- read_delim(file=file_normal_data
         ,delim=";"
         ,n_max=param_line-1
@@ -51,8 +52,8 @@ names(params) <- data_no_plast_params$name
 
 
 # plot the temperature curve
-sinusoidal <- function(time, season_time, time_change, intercept_change) {
-    val <- sin(2 * pi * time / season_time) 
+sinusoidal <- function(time, season_time, time_change, intercept = 0, intercept_change = 0) {
+    val <- sin(2 * pi * time / season_time) +intercept
     val <- if_else(time > time_change, val + intercept_change, val)
     return(val)
 }
@@ -69,12 +70,41 @@ time_series_data <- tibble(
                       ,season_time = max_t_season 
                       ,time_change = max_t_season - 12
                       ,intercept_change = as.numeric(params["intercept_change"])),
-    temp_pre = temp,
-    temp_post = temp
+    temp_hi = sinusoidal(time = time
+                      ,season_time = max_t_season 
+                      ,time_change = max_t_season - 12
+                      ,intercept = as.numeric(params["intercept_change"])
+                      ,intercept_change = 0),
+    temp_lo = sinusoidal(time = time
+                      ,season_time = max_t_season 
+                      ,time_change = max_t_season - 12
+                      ,intercept = 0
+                      ,intercept_change = 0),
+    temp_pre = temp_lo, # additional temperature series for plotting the thing
+    temp_post = temp_hi
 )
 
-time_series_data$temp_pre[seq(max_t_season - 12,nrow(time_series_data),1)]  <- NA
+time_series_data$temp_pre[seq(max_t_season - 10,nrow(time_series_data),1)]  <- NA
 time_series_data$temp_post[seq(1,max_t_season - 12,1)]  <- NA
+
+# find the row in which both pre and post temps are available, we need 
+# to draw a vertical line here
+single_row <- time_series_data %>% filter(!is.na(temp_pre) & !is.na(temp_post))
+
+stopifnot(nrow(single_row) == 1)
+
+
+
+ggplot(data = time_series_data,
+       mapping = aes(x = time)) +
+    geom_line(mapping = aes(y = temp_pre,color="model a")) +
+    geom_line(mapping = aes(y = temp_post,color="model b")) +
+    scale_colour_manual(values = c("model a" = "grey50", "model b" = "grey30")) + 
+    geom_segment(mapping = aes(x = single_row$time, 
+                               xend = single_row$time, 
+                               y = single_row$temp_pre, 
+                               yend = single_row$temp_post),
+                    linetype = "dashed")
 
 clip <- function(vec, min, max)
 {
@@ -188,15 +218,29 @@ color_female_opt <- "#BFB304FF"
 
 plot_unconditional <- ggplot(data = time_series_data,
        mapping = aes(x = time, y = temp)) +
-    geom_line(colour=color_temperature, mapping = aes(y = temp_pre)) +
-    geom_line(colour=color_temperature, mapping = aes(y = temp_post)) +
-    geom_line(colour=color_male_opt, mapping = aes(x =time, y = optima_f)) +
-    geom_line(colour=color_female_opt, mapping = aes(x =time, y = optima_m)) +
+    geom_line(mapping = aes(y = temp_pre, colour = "Temperature"),linewidth = 1) +
+    geom_line(colour = color_temperature, mapping = aes(y = temp_post),linewidth = 1) +
+    geom_segment(colour="grey", mapping = aes(x = single_row$time, 
+                               xend = single_row$time, 
+                               y = single_row$temp_pre, 
+                               yend = single_row$temp_post),
+                    linetype = "dashed",
+                 linewidth = 1) +
+    geom_point(mapping = aes(x = single_row$time, y = single_row$temp_hi),
+               colour = "grey") +
+    geom_point(mapping = aes(x = single_row$time, y = single_row$temp_lo),
+               colour = "grey") +
+    geom_line(mapping = aes(x =time, y = optima_f, colour = "Male optimum")) +
+    geom_line(mapping = aes(x =time, y = optima_m, colour = "Female optimum")) +
     geom_line(data = all_time_series_unconditional,
-              mapping = aes(x = t, y = p_breed, group = id), 
+              mapping = aes(x = t, y = p_breed, group = id, colour = "Breeding time"), 
               linewidth = 0.25, 
-              alpha = 0.2,
-              colour = color_pheno) +
+              alpha = 0.2
+              ) +
+    scale_colour_manual(values = c("Temperature" = color_temperature,
+                                   "Male optimum" = color_male_opt,
+                                   "Female optimum" = color_female_opt,
+                                   "Breeding time" = color_pheno)) +
     labs(x = "", 
          y = "Environment",
          title = "A. No plasticity in breeding time") + 
@@ -210,12 +254,25 @@ plot_unconditional <- ggplot(data = time_series_data,
     theme(
         axis.title.y.right = element_text(color=color_pheno),
         axis.text.y.right = element_text(color=color_pheno)
-    ) 
+    ) + 
+    guides(colour = guide_legend(
+        override.aes = list(linewidth = c(1,1,1,1))
+    ))
 
 plot_conditional <- ggplot(data = time_series_data,
        mapping = aes(x = time, y = temp)) +
-    geom_line(colour=color_temperature, mapping = aes(y = temp_pre)) +
-    geom_line(colour=color_temperature, mapping = aes(y = temp_post)) +
+    geom_line(colour=color_temperature, mapping = aes(y = temp_pre),linewidth = 1) +
+    geom_line(colour=color_temperature, mapping = aes(y = temp_post),linewidth = 1) +
+    geom_segment(colour="grey", mapping = aes(x = single_row$time, 
+                               xend = single_row$time, 
+                               y = single_row$temp_pre, 
+                               yend = single_row$temp_post),
+                    linetype = "dashed",
+                 linewidth = 1) +
+    geom_point(mapping = aes(x = single_row$time, y = single_row$temp_hi),
+               colour = "grey") +
+    geom_point(mapping = aes(x = single_row$time, y = single_row$temp_lo),
+               colour = "grey") +
     geom_line(colour=color_male_opt, mapping = aes(x =time, y = optima_f)) +
     geom_line(colour=color_female_opt, mapping = aes(x =time, y = optima_m)) +
     geom_line(data = all_time_series_conditional,
@@ -237,7 +294,6 @@ plot_conditional <- ggplot(data = time_series_data,
         axis.title.y.right = element_text(color=color_pheno),
         axis.text.y.right = element_text(color=color_pheno)
     ) 
-
 
 plot_unconditional / plot_conditional
 
