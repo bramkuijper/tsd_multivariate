@@ -19,7 +19,8 @@ the_data <- the_data %>% mutate(
    freq_male_pre = !!rlang::sym(paste0("surviving_male_juvs_",time_pre_post[1])),
    freq_male_post = !!rlang::sym(paste0("surviving_male_juvs_",time_pre_post[2])),
    freq_fem_fraction = freq_fem_post / freq_fem_pre,
-   freq_male_fraction = freq_male_post / freq_male_pre
+   freq_male_fraction = freq_male_post / freq_male_pre,
+   label_top=if_else(mu_depth_slope > 0, "Plasticity in digging", "No plasticity in digging")
 )
 
 the_data_l <- the_data %>% pivot_longer(
@@ -28,29 +29,29 @@ the_data_l <- the_data %>% pivot_longer(
     values_to = "fraction") %>% mutate(
         female_warmer = if_else(toptm <= toptf, "Females in warmer envts", "Males in warmer envts"),
         is_female = if_else(grepl(x=juvenile_type,pattern = "fem"),"Female","Male")
-    )
+    ) 
 
 plot_outcomes <- ggplot(data = the_data_l, 
        mapping = aes(x = intercept_change / 0.707, y = fraction)) +
     geom_hline(yintercept = 1, colour = "lightgrey", linewidth = 0.75) +
     geom_point(mapping = aes(colour = is_female), alpha = 0.5) +
     scale_colour_brewer(palette = "Set1") +
-    facet_grid(female_warmer~mu_depth_slope) +
+    facet_grid(female_warmer~label_top) +
     theme_classic()
 
 the_data_l2 <- the_data %>% pivot_longer(
     cols = c("depth","depth_slope"),
     names_to = "trait_name",
-    values_to = "trait_type"
+    values_to = "trait_value"
 ) %>% 
     mutate(
         female_warmer = if_else(toptm <= toptf, "Females in warmer envts", "Males in warmer envts")
     )
     
 plot_digging <- ggplot(data = the_data_l2, 
-       mapping = aes(x = intercept_change / 0.707, y = trait_type)) +
+       mapping = aes(x = intercept_change / 0.707, y = trait_value)) +
     geom_point(mapping = aes(colour = trait_name), alpha = 0.5) +
-    facet_grid(female_warmer~mu_depth_slope) +
+    facet_grid(female_warmer~label_top) +
     theme_classic()
 
 plot_digging | plot_outcomes
