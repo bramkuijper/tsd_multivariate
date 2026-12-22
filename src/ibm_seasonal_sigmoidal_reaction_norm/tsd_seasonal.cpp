@@ -4,6 +4,7 @@
 #include <iostream>
 #include <vector>
 #include <cmath>
+#include <numbers>
 #include "tsd_seasonal.hpp"
 #include "parameters.hpp"
 
@@ -48,8 +49,12 @@ TSDSeasonal::TSDSeasonal(Parameters const &par) :
 
         // closely monitor change around when things are happening
         if (time_step % par.skip_output == 0 || 
-                (time_step > par.simulation_time_change - par.interval_before_after_change / 2 && 
-                 time_step < par.simulation_time_change + par.interval_before_after_change / 2))
+                (time_step > 
+                    (par.simulation_time_change - 
+                        par.interval_before_after_change / 2)
+                    && 
+                    time_step < 
+                        (par.simulation_time_change + par.interval_before_after_change / 2)))
         {
             write_data();
         }
@@ -118,7 +123,7 @@ void TSDSeasonal::update_environment()
     {
         metapopulation[patch_idx].temperature = 
             intercept + 
-            par.amplitude * std::sin(d_time_step * 2 * M_PI / d_max_t_season) +
+            par.amplitude * std::sin(d_time_step * 2 * std::numbers::pi / d_max_t_season) +
             standard_normal(rng_r) * par.temp_error_sd;
     }
 }// end update_environment()
@@ -275,6 +280,8 @@ void TSDSeasonal::reproduce()
                 available_local_males.end(),
                 rng_r);
 
+        double depth;
+
         // now go through all females and make offspring if 
         // season is alright
         for (unsigned int female_idx = 0; 
@@ -309,7 +316,8 @@ void TSDSeasonal::reproduce()
             // check whether a female indeed reproduces at this time step
             if (uniform(rng_r) < prob_reproduce)
             {
-                metapopulation[patch_idx].females[female_idx].attempted_to_mate = true;
+                metapopulation[patch_idx].females[female_idx].
+                    attempted_to_mate = true;
                 
                 // update counter for the stats function on available number of 
                 // individuals at this time step
@@ -319,7 +327,13 @@ void TSDSeasonal::reproduce()
                 // only reproduce if other males are available
                 if (available_local_males.size() > 0)
                 {
-                    for (unsigned egg_idx = 0; egg_idx < par.fecundity; ++egg_idx)
+                    // ok reproduction can take place
+                    // now express the female's digging trait
+                    depth = metapopulation[patch_idx].females[female_idx].
+                                calculate_depth(cue);
+
+                    for (unsigned egg_idx = 0; 
+                            egg_idx < par.fecundity; ++egg_idx)
                     {
                         // obtain father_idx
                         unsigned int father_idx = available_local_males[
@@ -335,7 +349,7 @@ void TSDSeasonal::reproduce()
 
                         // calculate individual SR
                         double p_female = Kid.determine_sex(
-                                metapopulation[patch_idx].temperature);
+                                metapopulation[patch_idx].temperature - depth);
 
                         // realise sex determination
                         Kid.is_female = uniform(rng_r) < p_female;
@@ -697,6 +711,12 @@ void TSDSeasonal::write_data()
 
     double meanb{0.0};
     double ssb{0.0};
+
+    double meandepth{0.0};
+    double ssdepth{0.0};
+    
+    double meandepth_slope{0.0};
+    double ssdepth_slope{0.0};
     
     double mean_temp_a{0.0};
     double ss_temp_a{0.0};
@@ -747,6 +767,14 @@ void TSDSeasonal::write_data()
             meanb += x;
             ssb += x * x;
 
+            x = female_iter->depth;
+            meandepth += x;
+            ssdepth += x * x;
+            
+            x = female_iter->depth_slope;
+            meandepth_slope += x;
+            ssdepth_slope += x * x;
+
             x = female_iter->temp_a;
             mean_temp_a += x;
             ss_temp_a += x * x;
@@ -775,6 +803,14 @@ void TSDSeasonal::write_data()
             x = male_iter->b;
             meanb += x;
             ssb += x * x;
+            
+            x = male_iter->depth;
+            meandepth += x;
+            ssdepth += x * x;
+            
+            x = male_iter->depth_slope;
+            meandepth_slope += x;
+            ssdepth_slope += x * x;
 
             x = male_iter->temp_a;
             mean_temp_a += x;
@@ -806,6 +842,13 @@ void TSDSeasonal::write_data()
     meanb /= nf + nm;
     double varb = ssb / (nf + nm) - meanb * meanb;
     
+    meandepth /= nf + nm;
+    double vardepth = ssdepth / (nf + nm) - meandepth * meandepth;
+    
+    meandepth_slope /= nf + nm;
+    double vardepth_slope = ssdepth_slope / (nf + nm) - 
+        meandepth_slope * meandepth_slope;
+    
     mean_temp_a /= nf + nm;
     double var_temp_a = ss_temp_a / (nf + nm) - mean_temp_a * mean_temp_a;
     
@@ -835,6 +878,12 @@ void TSDSeasonal::write_data()
 
         meanb << ";" <<
         varb << ";" <<
+
+        meandepth << ";" <<
+        vardepth << ";" <<
+        
+        meandepth_slope << ";" <<
+        vardepth_slope << ";" <<
         
         mean_temp_a << ";" <<
         var_temp_a << ";" <<
@@ -889,7 +938,7 @@ void TSDSeasonal::write_data()
 
 void TSDSeasonal::write_headers()
 {
-    data_file << "time;a;var_a;b;var_b;temp_a;var_temp_a;temp_b;var_temp_b;tmax;var_tmax;time_threshold;var_time_threshold;"
+    data_file << "time;a;var_a;b;var_b;temp_a;var_temp_a;temp_b;var_temp_b;depth;var_depth;depth_slope;var_depth_slope;tmax;var_tmax;time_threshold;var_time_threshold;"
         << "surviving_male_juvs;surviving_female_juvs;" 
         << "surviving_male_adults;surviving_female_adults;"  
         << "available_males;available_females;" 

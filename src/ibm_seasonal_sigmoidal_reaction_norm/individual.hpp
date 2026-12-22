@@ -34,6 +34,8 @@ class Individual
         double determine_sex(double const temperature);
 
         double prob_reproduce(double const temperature);
+
+        double calculate_depth(double const temperature);
 };
 
 

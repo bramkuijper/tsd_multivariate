@@ -137,6 +137,19 @@ double Individual::determine_sex(double const temperature)
     return(p_female);
 } // end determine_sex
 
+// calculate the depth of the nest
+double Individual::calculate_depth(double const temperature)
+{
+    double nest_depth{depth + depth_slope * temperature};
+
+    if (nest_depth < 0)
+    {
+        nest_depth = 0.0;
+    }
+
+    return(nest_depth);
+}
+
 double Individual::prob_reproduce(double const temperature)
 {
     // will female reproduce during this time step yes no
