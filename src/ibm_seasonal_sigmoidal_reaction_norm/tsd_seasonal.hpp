@@ -38,6 +38,7 @@ class TSDSeasonal
         unsigned int n_already_attempted[2]{0,0};
         unsigned int fecundity{0};
 
+        int calculate_time_threshold(Individual &ind);
         void adult_survival();
         void reproduce();
         void replace();

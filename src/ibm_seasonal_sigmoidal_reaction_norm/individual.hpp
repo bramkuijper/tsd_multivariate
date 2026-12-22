@@ -14,6 +14,8 @@ class Individual
         double b{0.0}; // the sex allocation temperature slope
         double temp_a{0.0}; // inflection point re time of breeding and temperaturue
         double temp_b{0.0}; // linear slope on temperature
+        double depth{0.0};
+        double depth_slope{0.0};
         double tmax{0.0}; // max to the per-timestep probability
         double time_threshold{0.0}; // max to the per-timestep probability
        
@@ -30,6 +32,8 @@ class Individual
         void operator=(Individual const &other);
 
         double determine_sex(double const temperature);
+
+        double prob_reproduce(double const temperature);
 };
 
 

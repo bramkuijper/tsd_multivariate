@@ -183,6 +183,24 @@ void TSDSeasonal::clear_juveniles()
     }
 } // end clear_juveniles()
 
+
+// calculate the actual time threshold through
+// stochastic rounding
+int TSDSeasonal::calculate_time_threshold(Individual &ind)
+{
+    int time_threshold_i = 
+        std::floor(ind.time_threshold);
+
+    double time_threshold_diff = ind.time_threshold - time_threshold_i;
+
+    if (uniform(rng_r) < time_threshold_diff)
+    {
+        ++time_threshold_i;
+    }
+
+    return(time_threshold_i);
+}
+
 void TSDSeasonal::reproduce()
 {
     // reset fecundity variable
@@ -219,28 +237,16 @@ void TSDSeasonal::reproduce()
 
                 prob_reproduce = 0.0;
 
-                time_threshold_i = std::floor(
-                        metapopulation[patch_idx].males[male_idx].time_threshold
-                        );
-
-                time_threshold_diff = metapopulation[patch_idx].males[male_idx].time_threshold - time_threshold_i;
-
-                if (uniform(rng_r) < time_threshold_diff)
-                {
-                    ++time_threshold_i;
-                }
-
                 // probability can only become nonzero after crossing time threshold
-                if (time_step % par.max_t_season >= time_threshold_i)
+                if (time_step % 
+                        par.max_t_season >= 
+                        calculate_time_threshold(
+                            metapopulation[patch_idx].males[male_idx]))
                 {
                     // whether male should currently reproduce or not
-                    prob_reproduce = metapopulation[patch_idx].males[male_idx].tmax * 1.0 / 
-                        (1.0 + std::exp(
-                        - metapopulation[patch_idx].males[male_idx].temp_b * (
-                            cue - 
-                                metapopulation[patch_idx].males[male_idx].temp_a)
-                            )
-                        );
+                    prob_reproduce = 
+                        metapopulation[patch_idx].
+                            males[male_idx].prob_reproduce(cue);
                 }
 
                 //std::cout << time_step << ";" << patch_idx << ";" << male_idx << ";"
@@ -249,15 +255,20 @@ void TSDSeasonal::reproduce()
                 if (uniform(rng_r) < prob_reproduce)
                 {
                     available_local_males.push_back(male_idx);
-                    metapopulation[patch_idx].males[male_idx].attempted_to_mate = true;
+
+                    metapopulation[patch_idx].
+                        males[male_idx].attempted_to_mate = true;
                 }
             } // end if (!metapopulation[patch_idx].males[male_idx].attempted_to_mate)
         } // end male_idx
 
         // update counter for the stats function on available number of 
         // individuals at this time step
-        n_available_adults[male] += static_cast<unsigned>(available_local_males.size());
-        n_already_attempted[male] += static_cast<unsigned>(available_local_males.size());
+        n_available_adults[male] += 
+            static_cast<unsigned>(available_local_males.size());
+
+        n_already_attempted[male] += 
+            static_cast<unsigned>(available_local_males.size());
 
         // mix the list of available males
         std::shuffle(available_local_males.begin(),
@@ -282,27 +293,17 @@ void TSDSeasonal::reproduce()
             
             prob_reproduce = 0.0; 
             
-            time_threshold_i = std::floor(metapopulation[patch_idx].females[female_idx].time_threshold);
-            time_threshold_diff = metapopulation[patch_idx].females[female_idx].time_threshold - 
-                time_threshold_i;
-
-            if (uniform(rng_r) < time_threshold_diff)
-            {
-                ++time_threshold_i;
-            }
-
             // probability can only become nonzero after crossing time threshold
-            if (time_step % par.max_t_season >= time_threshold_i)
+            if (time_step % 
+                    par.max_t_season >= 
+                        calculate_time_threshold(
+                            metapopulation[patch_idx].females[female_idx]
+                    )
+            )
             {
                 // will female reproduce during this time step yes no
-                prob_reproduce = metapopulation[patch_idx].females[female_idx].tmax * 
-                    1.0 / 
-                    (1.0 + std::exp(
-                    - metapopulation[patch_idx].females[female_idx].temp_b * (
-                        cue - 
-                            metapopulation[patch_idx].females[female_idx].temp_a)
-                        )
-                     );
+                prob_reproduce = metapopulation[patch_idx].
+                    females[female_idx].prob_reproduce(cue);
             }
 
             // check whether a female indeed reproduces at this time step
@@ -674,6 +675,8 @@ void TSDSeasonal::write_parameters()
         << "init_b;" << par.init_b << std::endl
         << "mu_a;" << par.mu_a << std::endl
         << "mu_b;" << par.mu_b << std::endl
+        << "mu_depth;" << par.mu_depth << std::endl
+        << "mu_depth_slope;" << par.mu_depth_slope << std::endl
         << "mu_t;" << par.mu_t << std::endl
         << "mu_tb;" << par.mu_tb << std::endl
         << "mu_time_threshold;" << par.mu_time_threshold << std::endl

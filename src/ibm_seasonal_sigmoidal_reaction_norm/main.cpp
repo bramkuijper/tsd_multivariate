@@ -16,12 +16,14 @@ int main(int argc, char *argv[])
     params.t_opt[female] = std::stod(argv[9]);
     params.skip_output = static_cast<unsigned>(std::stoi(argv[10]));
     params.temperature_intercept_change = std::stod(argv[11]);
-    params.mu_t = std::stod(argv[12]);
-    params.mu_tb = std::stod(argv[13]);
-    params.mu_time_threshold = std::stod(argv[14]);
-    params.temp_error_sd = std::stod(argv[15]);
-    params.cue_error = std::stod(argv[16]);
-    params.init_time_threshold = std::stod(argv[17]);
+    params.mu_depth = std::stod(argv[12]);
+    params.mu_depth_slope = std::stod(argv[13]);
+    params.mu_t = std::stod(argv[14]);
+    params.mu_tb = std::stod(argv[15]);
+    params.mu_time_threshold = std::stod(argv[16]);
+    params.temp_error_sd = std::stod(argv[17]);
+    params.cue_error = std::stod(argv[18]);
+    params.init_time_threshold = std::stod(argv[19]);
 
     TSDSeasonal sim(params);
 }
