@@ -58,6 +58,8 @@ mu_threshold = None
 temp_error =[0.0] #[0,0.01,0.05,0.5,1.0]
 cue_error = [0.0] #[0,0.01,0.05,0.5,1.0]
 
+synchronous_mating = 0
+
 # aim for roughly 25000 lines
 skip = max([int(round(max_simulation_time / 25000, 0)),1])
 
@@ -112,4 +114,5 @@ for mu_phenology_a_i in mu_phenology_a:
                                                     f"{temp_error_i} " \
                                                     f"{cue_error_i} " \
                                                     f"{init_threshold} " \
+                                                    f"{synchronous_mating} " \
                                                   )

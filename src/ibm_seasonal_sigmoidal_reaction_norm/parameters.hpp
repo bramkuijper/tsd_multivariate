@@ -76,6 +76,8 @@ class Parameters
         double temp_error_sd{0.1};
         double cue_error{0.01};
 
+        bool synchronous_mating{false};
+
         std::string file_name{"sim_tsd_seasonal"};
 
 };

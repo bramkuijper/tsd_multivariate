@@ -80,11 +80,13 @@ void TSDSeasonal::reset_adult_breeding_status()
     n_already_attempted[male] = 0;
     n_already_attempted[female] = 0;
 
-    // update the environment in each patch wi
+    // update the environment in each patch 
     for (unsigned int patch_idx = 0; 
             patch_idx < metapopulation.size();
             ++patch_idx)
     {
+        metapopulation[patch_idx].available_local_males.clear();
+
         // reset males 
         for (auto male_iterator = metapopulation[patch_idx].males.begin(); 
                 male_iterator != metapopulation[patch_idx].males.end();
@@ -216,8 +218,6 @@ void TSDSeasonal::reproduce()
     double prob_reproduce, cue;
 
     // empty vector with available local males
-    std::vector <unsigned int> available_local_males{};
-    std::vector <unsigned int> already_attempted_to_mate{};
     n_available_adults[male] = 0;
     n_available_adults[female] = 0;
 
@@ -229,7 +229,14 @@ void TSDSeasonal::reproduce()
             patch_idx < metapopulation.size();
             ++patch_idx)
     {
-        available_local_males.clear();
+        // if mating is synchronous, it means that we need
+        // to clear the reservoir of available males every
+        // time step        
+        if (par.synchronous_mating)
+        {
+            metapopulation[patch_idx].
+                available_local_males.clear();
+        }
 
         for (unsigned int male_idx = 0; 
                 male_idx < metapopulation[patch_idx].males.size();
@@ -261,7 +268,8 @@ void TSDSeasonal::reproduce()
 
                 if (uniform(rng_r) < prob_reproduce)
                 {
-                    available_local_males.push_back(male_idx);
+                    metapopulation[patch_idx].
+                        available_local_males.push_back(male_idx);
 
                     metapopulation[patch_idx].
                         males[male_idx].attempted_to_mate = true;
@@ -272,14 +280,20 @@ void TSDSeasonal::reproduce()
         // update counter for the stats function on available number of 
         // individuals at this time step
         n_available_adults[male] += 
-            static_cast<unsigned>(available_local_males.size());
+            static_cast<unsigned>(
+                    metapopulation[patch_idx].
+                        available_local_males.size());
 
         n_already_attempted[male] += 
-            static_cast<unsigned>(available_local_males.size());
+            static_cast<unsigned>(
+                    metapopulation[patch_idx].
+                        available_local_males.size());
 
         // mix the list of available males
-        std::shuffle(available_local_males.begin(),
-                available_local_males.end(),
+        std::shuffle(metapopulation[patch_idx].
+                        available_local_males.begin(),
+                metapopulation[patch_idx].
+                        available_local_males.end(),
                 rng_r);
 
         double depth;
@@ -327,7 +341,8 @@ void TSDSeasonal::reproduce()
                 ++n_already_attempted[female];
 
                 // only reproduce if other males are available
-                if (available_local_males.size() > 0)
+                if (metapopulation[patch_idx].
+                        available_local_males.size() > 0)
                 {
                     // ok reproduction can take place
                     // now express the female's digging trait
@@ -338,8 +353,11 @@ void TSDSeasonal::reproduce()
                             egg_idx < par.fecundity; ++egg_idx)
                     {
                         // obtain father_idx
-                        unsigned int father_idx = available_local_males[
-                            egg_idx % static_cast<unsigned>(available_local_males.size())];
+                        unsigned int father_idx = metapopulation[patch_idx].
+                                available_local_males[
+                            egg_idx % static_cast<unsigned>(metapopulation[patch_idx].
+                                available_local_males.size())
+                                ];
 
                         assert(father_idx >= 0);
                         assert(father_idx < metapopulation[patch_idx].males.size());
@@ -698,6 +716,7 @@ void TSDSeasonal::write_parameters()
         << "mu_time_threshold;" << par.mu_time_threshold << std::endl
         << "mu_tmax;" << par.mu_tmax << std::endl
         << "sdmu;" << par.sdmu << std::endl
+        << "synchronous_mating;" << par.synchronous_mating << std::endl
         << "temp_error_sd;" << par.temp_error_sd << std::endl
         << "cue_error;" << par.cue_error << std::endl; 
 } // end write_parameters

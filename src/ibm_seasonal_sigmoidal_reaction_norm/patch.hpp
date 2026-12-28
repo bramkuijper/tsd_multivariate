@@ -17,6 +17,7 @@ class Patch
         std::vector <Individual> males{};
         std::vector <Individual> male_survivors{};
         std::vector <Individual> male_juveniles{};
+        std::vector <int> available_local_males{};
 
         Patch(Parameters const &par);
 

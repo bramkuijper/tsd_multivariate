@@ -24,6 +24,7 @@ int main(int argc, char *argv[])
     params.temp_error_sd = std::stod(argv[17]);
     params.cue_error = std::stod(argv[18]);
     params.init_time_threshold = std::stod(argv[19]);
+    params.synchronous_mating = static_cast<bool>(std::stoi(argv[20]));
 
     TSDSeasonal sim(params);
 }
