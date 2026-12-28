@@ -43,6 +43,9 @@ class Parameters
         double init_tmax{1.0/50}; // max probability of starting to breed per time step
         double init_time_threshold{6.0}; // max probability of starting to breed per time step
 
+        double init_depth{0.0};
+        double init_depth_slope{0.0};
+
         // the duration of the simulation
         long unsigned max_simulation_time{100};
         long unsigned simulation_time_change{90};
@@ -56,10 +59,12 @@ class Parameters
 
         double mu_a{0.02};
         double mu_b{0.02};
+        double mu_depth{0.02};
+        double mu_depth_slope{0.02};
         double ab_range[2]{-10,10};
         
-        double mu_t{0.05};
-        double mu_tb{0.05};
+        double mu_phenology_a{0.05};
+        double mu_phenology_b{0.05};
         double mu_tmax{0.05};
 
         double mu_time_threshold{0.05};

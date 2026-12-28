@@ -60,6 +60,8 @@ class Parameters
 
         double temp_error_sd{0.1};
 
+        bool mating_synchronous{false};
+
         std::string file_name{"sim_tsd_seasonal"};
 
 };

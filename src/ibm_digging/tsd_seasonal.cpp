@@ -203,6 +203,7 @@ void TSDSeasonal::reproduce()
             available_local_males.clear();
         }
 
+
         for (unsigned int male_idx = 0; 
                 male_idx < metapopulation[patch_idx].males.size();
                 ++male_idx)
