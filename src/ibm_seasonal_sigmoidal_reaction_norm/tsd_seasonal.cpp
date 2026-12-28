@@ -123,7 +123,8 @@ void TSDSeasonal::update_environment()
     {
         metapopulation[patch_idx].temperature = 
             intercept + 
-            par.amplitude * std::sin(d_time_step * 2 * std::numbers::pi / d_max_t_season) +
+            par.amplitude * std::sin(d_time_step * 
+                    2 * std::numbers::pi / d_max_t_season) +
             standard_normal(rng_r) * par.temp_error_sd;
     }
 }// end update_environment()
@@ -242,7 +243,8 @@ void TSDSeasonal::reproduce()
 
                 prob_reproduce = 0.0;
 
-                // probability can only become nonzero after crossing time threshold
+                // probability can only become nonzero after 
+                // crossing time threshold
                 if (time_step % 
                         par.max_t_season >= 
                         calculate_time_threshold(
@@ -691,8 +693,8 @@ void TSDSeasonal::write_parameters()
         << "mu_b;" << par.mu_b << std::endl
         << "mu_depth;" << par.mu_depth << std::endl
         << "mu_depth_slope;" << par.mu_depth_slope << std::endl
-        << "mu_t;" << par.mu_t << std::endl
-        << "mu_tb;" << par.mu_tb << std::endl
+        << "mu_phenology_a;" << par.mu_phenology_a << std::endl
+        << "mu_phenology_b;" << par.mu_phenology_b << std::endl
         << "mu_time_threshold;" << par.mu_time_threshold << std::endl
         << "mu_tmax;" << par.mu_tmax << std::endl
         << "sdmu;" << par.sdmu << std::endl
@@ -718,11 +720,11 @@ void TSDSeasonal::write_data()
     double meandepth_slope{0.0};
     double ssdepth_slope{0.0};
     
-    double mean_temp_a{0.0};
-    double ss_temp_a{0.0};
+    double mean_phenology_a{0.0};
+    double ss_phenology_a{0.0};
     
-    double mean_temp_b{0.0};
-    double ss_temp_b{0.0};
+    double mean_phenology_b{0.0};
+    double ss_phenology_b{0.0};
     
     double meantmax{0.0};
     double sstmax{0.0};
@@ -775,13 +777,13 @@ void TSDSeasonal::write_data()
             meandepth_slope += x;
             ssdepth_slope += x * x;
 
-            x = female_iter->temp_a;
-            mean_temp_a += x;
-            ss_temp_a += x * x;
+            x = female_iter->phenology_a;
+            mean_phenology_a += x;
+            ss_phenology_a += x * x;
             
-            x = female_iter->temp_b;
-            mean_temp_b += x;
-            ss_temp_b += x * x;
+            x = female_iter->phenology_b;
+            mean_phenology_b += x;
+            ss_phenology_b += x * x;
             
             x = female_iter->tmax;
             meantmax += x;
@@ -812,13 +814,13 @@ void TSDSeasonal::write_data()
             meandepth_slope += x;
             ssdepth_slope += x * x;
 
-            x = male_iter->temp_a;
-            mean_temp_a += x;
-            ss_temp_a += x * x;
+            x = male_iter->phenology_a;
+            mean_phenology_a += x;
+            ss_phenology_a += x * x;
             
-            x = male_iter->temp_b;
-            mean_temp_b += x;
-            ss_temp_b += x * x;
+            x = male_iter->phenology_b;
+            mean_phenology_b += x;
+            ss_phenology_b += x * x;
             
             x = male_iter->tmax;
             meantmax += x;
@@ -849,11 +851,11 @@ void TSDSeasonal::write_data()
     double vardepth_slope = ssdepth_slope / (nf + nm) - 
         meandepth_slope * meandepth_slope;
     
-    mean_temp_a /= nf + nm;
-    double var_temp_a = ss_temp_a / (nf + nm) - mean_temp_a * mean_temp_a;
+    mean_phenology_a /= nf + nm;
+    double var_phenology_a = ss_phenology_a / (nf + nm) - mean_phenology_a * mean_phenology_a;
     
-    mean_temp_b /= nf + nm;
-    double var_temp_b = ss_temp_b / (nf + nm) - mean_temp_b * mean_temp_b;
+    mean_phenology_b /= nf + nm;
+    double var_phenology_b = ss_phenology_b / (nf + nm) - mean_phenology_b * mean_phenology_b;
 
     meantmax /= nf + nm;
     double vartmax = sstmax / (nf + nm) - meantmax * meantmax;
@@ -885,11 +887,11 @@ void TSDSeasonal::write_data()
         meandepth_slope << ";" <<
         vardepth_slope << ";" <<
         
-        mean_temp_a << ";" <<
-        var_temp_a << ";" <<
+        mean_phenology_a << ";" <<
+        var_phenology_a << ";" <<
 
-        mean_temp_b << ";" <<
-        var_temp_b << ";" <<
+        mean_phenology_b << ";" <<
+        var_phenology_b << ";" <<
         
         meantmax << ";" <<
         vartmax << ";" <<
@@ -938,7 +940,7 @@ void TSDSeasonal::write_data()
 
 void TSDSeasonal::write_headers()
 {
-    data_file << "time;a;var_a;b;var_b;temp_a;var_temp_a;temp_b;var_temp_b;depth;var_depth;depth_slope;var_depth_slope;tmax;var_tmax;time_threshold;var_time_threshold;"
+    data_file << "time;a;var_a;b;var_b;phenology_a;var_phenology_a;phenology_b;var_phenology_b;depth;var_depth;depth_slope;var_depth_slope;tmax;var_tmax;time_threshold;var_time_threshold;"
         << "surviving_male_juvs;surviving_female_juvs;" 
         << "surviving_male_adults;surviving_female_adults;"  
         << "available_males;available_females;" 
@@ -947,7 +949,7 @@ void TSDSeasonal::write_headers()
         << "nf;nm;mean_environment;var_environment;" 
         << std::endl;
 
-    data_file_distribution << "time;a;b;temp_a;temp_b;tmax;time_threshold;temperature;" << std::endl;
+    data_file_distribution << "time;a;b;phenology_a;phenology_b;tmax;time_threshold;temperature;" << std::endl;
 } // write_headers()
 
 
@@ -966,8 +968,8 @@ void TSDSeasonal::write_distribution()
             data_file_distribution << time_step << ";"
                 << female_iter->a << ";"
                 << female_iter->b << ";"
-                << female_iter->temp_a << ";"
-                << female_iter->temp_b << ";"
+                << female_iter->phenology_a << ";"
+                << female_iter->phenology_b << ";"
                 << female_iter->tmax << ";"
                 << female_iter->time_threshold << ";"
                 << patch_iter->temperature << ";"
@@ -981,8 +983,8 @@ void TSDSeasonal::write_distribution()
             data_file_distribution << time_step << ";"
                 << male_iter->a << ";"
                 << male_iter->b << ";"
-                << male_iter->temp_a << ";"
-                << male_iter->temp_b << ";"
+                << male_iter->phenology_a << ";"
+                << male_iter->phenology_b << ";"
                 << male_iter->tmax << ";"
                 << male_iter->time_threshold << ";"
                 << patch_iter->temperature << ";"

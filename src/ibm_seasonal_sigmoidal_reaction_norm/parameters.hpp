@@ -63,8 +63,8 @@ class Parameters
         double mu_depth_slope{0.02};
         double ab_range[2]{-10,10};
         
-        double mu_t{0.05};
-        double mu_tb{0.05};
+        double mu_phenology_a{0.05};
+        double mu_phenology_b{0.05};
         double mu_tmax{0.05};
 
         double mu_time_threshold{0.05};

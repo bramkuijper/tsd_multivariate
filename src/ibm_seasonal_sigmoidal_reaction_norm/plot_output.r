@@ -46,11 +46,11 @@ jsonstuff <- '[
     },
     {
         "xvar" : "time",
-        "yvar" : "temp_a"
+        "yvar" : "phenology_a"
     },
     {
         "xvar" : "time",
-        "yvar" : "temp_b"
+        "yvar" : "phenology_b"
     },
     {
         "xvar" : "time",
@@ -62,7 +62,19 @@ jsonstuff <- '[
     },
     {
         "xvar" : "time",
-        "yvar" : ["var_a","var_b","var_temp_a","var_temp_b","var_tmax","var_time_threshold"]
+        "yvar" : "depth"
+    },
+    {
+        "xvar" : "time",
+        "yvar" : "depth_slope"
+    },
+    {
+        "xvar" : "time",
+        "yvar" : ["var_a","var_b"]
+    },
+    {
+        "xvar" : "time",
+        "yvar" : ["var_phenology_a","var_phenology_b","var_tmax","var_time_threshold"]
     },
     {
         "xvar" : "time",
@@ -262,7 +274,12 @@ sigmoidal_season <- function(a, b, tmax, xseq, tempseq) {
             ))
 }
 
-sigmoidal_plot_sex_det <- function(data, n.sample = 100) {
+sigmoidal_plot_sex_det <- function(data, n.sample = 100, title="") {
+
+    if (nrow(data) == 0)
+    {
+        return(ggplot())
+    }
 
     # sample, say 100 sigmoidals from the data for 
     # sex determination
@@ -288,13 +305,19 @@ sigmoidal_plot_sex_det <- function(data, n.sample = 100) {
     p <- ggplot(data =all.data,
                 mapping=aes(x=x, y=y,group=id)) +
                 geom_line(alpha=0.5) +
-                theme_classic()
+                theme_classic() +
+                labs(title=title)
 
     return(p)
 } #sigmoidal_plot_sex_det
 
 sigmoidal_plot_season <- function(data, n.sample = 100)
 {
+    if (nrow(data) == 0)
+    {
+        return(ggplot())
+    }
+
     # sample, say 100 sigmoidals from the data for 
     # sex determination
     n.sample <- 100
@@ -315,8 +338,8 @@ sigmoidal_plot_season <- function(data, n.sample = 100)
 
     for (i in 1:n.sample) {
         row <- data[rows.sampled[i],]
-        sig_i <- sigmoidal_season(a = row$temp_a, 
-                b = row$temp_b,
+        sig_i <- sigmoidal_season(a = row$phenology_a, 
+                b = row$phenology_b,
                 tmax = row$tmax,
                 xseq, 
                 tempseq)
@@ -362,8 +385,8 @@ if (file.exists(distribution_file_name))
     data_early <- the_data_dist[the_data_dist$time == min(the_data_dist$time),]
     data_late <- the_data_dist[the_data_dist$time == max(the_data_dist$time),]
 
-    p_sex_det_early <- sigmoidal_plot_sex_det(data_early)
-    p_sex_det_late <- sigmoidal_plot_sex_det(data_late)
+    p_sex_det_early <- sigmoidal_plot_sex_det(data_early, title = "sex det pre")
+    p_sex_det_late <- sigmoidal_plot_sex_det(data_late, title = "sex det post")
 
     # put the sex det plot at the bottom
     # of the first row, which means it needs %
@@ -386,6 +409,8 @@ wrap_plots(plot.list,ncol=2, byrow=F) + plot_annotation(
 
 file.name <- paste0("graph_",basename(file.name),".pdf")
 
-ggsave(file.name,height= 3 * plot.structure.l, width = 20)
+ggsave(file.name,
+        height= 2 * plot.structure.l, 
+        width = 20)
 
 

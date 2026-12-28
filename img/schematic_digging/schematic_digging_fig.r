@@ -34,7 +34,7 @@ theta_f = 0.8 # higher theta is higher optimal temperature
 dig_slope = 0.25
 
 data <- data %>% mutate(
-    dig = temp_digging(temp = temp_ptb, dig_intercept = 0.15, dig_slope = dig_slope),
+    dig = temp_digging(temp = temp_ptb, dig_intercept = 0.0, dig_slope = dig_slope),
     dig_static = temp_digging(temp = temp_ptb, dig_slope = 0),
     male_fitness = fitness_curve(time = t, temp = temp_ptb, t_opt = theta_m),
     female_fitness = fitness_curve(time = t, temp = temp_ptb,t_opt = theta_f),

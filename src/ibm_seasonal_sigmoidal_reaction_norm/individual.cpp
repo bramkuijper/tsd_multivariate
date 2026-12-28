@@ -8,8 +8,8 @@ Individual::Individual(Parameters const &params, bool const is_female) :
     is_female{is_female},
     a{params.init_a}, // pivotal temp 
     b{params.init_b}, // temp sensitivity (sigmoidal)
-    temp_a{params.init_t}, // timing intercept
-    temp_b{params.init_tb}, // timing slope on perceived temp
+    phenology_a{params.init_t}, // timing intercept
+    phenology_b{params.init_tb}, // timing slope on perceived temp
     depth{params.init_depth}, //digging depth
     depth_slope{params.init_depth_slope}, // digging depth slope depending on temp
     tmax{params.init_tmax}, // asymptote to the probability of breeding
@@ -22,8 +22,8 @@ Individual::Individual(Individual const &other) :
     attempted_to_mate{other.attempted_to_mate},
     a{other.a},
     b{other.b},
-    temp_a{other.temp_a},
-    temp_b{other.temp_b},
+    phenology_a{other.phenology_a},
+    phenology_b{other.phenology_b},
     depth{other.depth},
     depth_slope{other.depth_slope},
     tmax{other.tmax},
@@ -44,8 +44,8 @@ Individual::Individual(Individual const &mom,
     // inherit haploid traits
     a = uniform(rng_r) < 0.5 ? dad.a : mom.a; // pivotal temperature
     b = uniform(rng_r) < 0.5 ? dad.b : mom.b; // sex alloc slope on temperature
-    temp_a = uniform(rng_r) < 0.5 ? dad.temp_a : mom.temp_a; // timing of reproduction, intercept
-    temp_b = uniform(rng_r) < 0.5 ? dad.temp_b : mom.temp_b; // timing of reproduction, plasticity
+    phenology_a = uniform(rng_r) < 0.5 ? dad.phenology_a : mom.phenology_a; // timing of reproduction, intercept
+    phenology_b = uniform(rng_r) < 0.5 ? dad.phenology_b : mom.phenology_b; // timing of reproduction, plasticity
     depth = uniform(rng_r) < 0.5 ? dad.depth : mom.depth;
     depth_slope = uniform(rng_r) < 0.5 ? dad.depth_slope : mom.depth_slope;
     tmax = uniform(rng_r) < 0.5 ? dad.tmax : mom.tmax; // timing of reproduction, max prob per timestep
@@ -82,17 +82,17 @@ Individual::Individual(Individual const &mom,
     }
 
     // mutate the threshold of the phenology function
-    if (uniform(rng_r) < par.mu_t)
+    if (uniform(rng_r) < par.mu_phenology_a)
     {
-        temp_a += normal(rng_r);
-        temp_a = std::clamp(temp_a, par.ab_range[0], par.ab_range[1]);
+        phenology_a += normal(rng_r);
+        phenology_a = std::clamp(phenology_a, par.ab_range[0], par.ab_range[1]);
     }
     
     // mutate the slope of the phenology function
-    if (uniform(rng_r) < par.mu_tb)
+    if (uniform(rng_r) < par.mu_phenology_b)
     {
-        temp_b += normal(rng_r);
-        temp_b = std::clamp(temp_b, par.ab_range[0], par.ab_range[1]);
+        phenology_b += normal(rng_r);
+        phenology_b = std::clamp(phenology_b, par.ab_range[0], par.ab_range[1]);
     }
     
     if (uniform(rng_r) < par.mu_tmax)
@@ -122,8 +122,8 @@ void Individual::operator=(Individual const &other)
     is_female = other.is_female;
     a = other.a;
     b = other.b;
-    temp_a = other.temp_a;
-    temp_b = other.temp_b;
+    phenology_a = other.phenology_a;
+    phenology_b = other.phenology_b;
     tmax = other.tmax;
     attempted_to_mate = other.attempted_to_mate;
     time_threshold = other.time_threshold;
@@ -156,8 +156,8 @@ double Individual::prob_reproduce(double const temperature)
     double prob_reproduce = tmax * 
         1.0 / 
         (1.0 + std::exp(
-        - temp_b * (
-            temperature - temp_a)
+        - phenology_b * (
+            temperature - phenology_a)
             )
          );
 

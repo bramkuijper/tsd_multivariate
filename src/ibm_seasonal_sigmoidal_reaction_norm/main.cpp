@@ -18,8 +18,8 @@ int main(int argc, char *argv[])
     params.temperature_intercept_change = std::stod(argv[11]);
     params.mu_depth = std::stod(argv[12]);
     params.mu_depth_slope = std::stod(argv[13]);
-    params.mu_t = std::stod(argv[14]);
-    params.mu_tb = std::stod(argv[15]);
+    params.mu_phenology_a = std::stod(argv[14]);
+    params.mu_phenology_b = std::stod(argv[15]);
     params.mu_time_threshold = std::stod(argv[16]);
     params.temp_error_sd = std::stod(argv[17]);
     params.cue_error = std::stod(argv[18]);
