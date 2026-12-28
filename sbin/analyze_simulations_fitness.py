@@ -89,7 +89,7 @@ def process_first_line(line):
 
     return(new_cols)
 
-def analyze_file(filename):
+def analyze_file(filename, time_step = None):
 
     global first;
     global num_semicol_header;
@@ -230,9 +230,14 @@ if len(sys.argv) > 2:
     init = True
 
 
+time_step = None
+
+if sys.argv[2] is not None:
+    time_step = int(sys.argv[2])
+
 # run the function on the indicated dir
 for root, dir, files in os.walk(sys.argv[1]):
 
     for file in files:
         if re.match(r"(output|competition_output|sim|iter).*\d(.csv|.txt)?$",file) != None:
-            analyze_file(os.path.join(root, file))
+            analyze_file(os.path.join(root, file), time_step = time_step)
