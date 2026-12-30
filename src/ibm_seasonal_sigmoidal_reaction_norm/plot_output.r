@@ -385,8 +385,8 @@ if (file.exists(distribution_file_name))
     data_early <- the_data_dist[the_data_dist$time == min(the_data_dist$time),]
     data_late <- the_data_dist[the_data_dist$time == max(the_data_dist$time),]
 
-    p_sex_det_early <- sigmoidal_plot_sex_det(data_early, title = "sex det pre")
-    p_sex_det_late <- sigmoidal_plot_sex_det(data_late, title = "sex det post")
+    p_sex_det_early <- sigmoidal_plot_sex_det(data_early, title = "prob female pre")
+    p_sex_det_late <- sigmoidal_plot_sex_det(data_late, title = "prob female post")
 
     # put the sex det plot at the bottom
     # of the first row, which means it needs %
