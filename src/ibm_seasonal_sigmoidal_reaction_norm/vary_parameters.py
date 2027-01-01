@@ -28,7 +28,7 @@ sm = [ 0 ]
 sf = [ 0 ]
 
 # optimal temperature of females and males
-t_opt = [[0.6,0.5]]
+t_opt = [[0.8,0.5],[0.5,0.8]]
 
 # width of the selection function
 omega = 0.01
