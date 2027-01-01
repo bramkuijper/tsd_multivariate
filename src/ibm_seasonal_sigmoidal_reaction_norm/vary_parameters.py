@@ -20,15 +20,22 @@ base_name = "sim_seasonal_tsd_" +\
 ctr = 0
 
 #  maximum duration the simulation is running
-max_simulation_time = int(3000)
-#max_simulation_time = int(5_000_000)
+#max_simulation_time = int(3000)
+max_simulation_time = int(5_000_000)
+
+perturbation = False
 
 # annual survival probability of female and male parents
 sm = [ 0 ]
 sf = [ 0 ]
 
 # optimal temperature of females and males
-t_opt = [[0.8,0.5],[0.5,0.8]]
+t_opt_deltas = [0,0.1,0.2,0.3]
+
+t_opt = []
+
+for t_opt_delta_i in t_opt_deltas:
+    t_opt += [[0.5,0.5 + t_opt_delta_i],[0.5+t_opt_delta_i, 0.5]]
 
 # width of the selection function
 omega = 0.01
@@ -47,8 +54,8 @@ mu_phenology_a = [0.02]
 mu_phenology_b = [0.02]
 
 # nest depth mutation rates
-mu_depth = [0.0]
-mu_depth_slope = [0.0]
+mu_depth = [0.0,0.02]
+mu_depth_slope = [0.0,0.02]
 
 
 init_threshold = None
@@ -63,19 +70,27 @@ synchronous_mating = 0
 # aim for roughly 25000 lines
 skip = max([int(round(max_simulation_time / 25000, 0)),1])
 
-simulation_time_change = max_simulation_time - 1000
+simulation_time_change = max_simulation_time + 1000
+
+if perturbation:
+    simulation_time_change = max_simulation_time - 1000
 
 for mu_phenology_a_i in mu_phenology_a:
     for mu_phenology_b_i in mu_phenology_b:
+
+        if mu_phenology_b_i > 0:
+            init_threshold = 0
+            mu_threshold_i = 0
+        else:
+            init_threshold = 7
+            mu_threshold_i = 0.1
+
         for mu_depth_i in mu_depth:
             for mu_depth_slope_i in mu_depth_slope:
 
-                if mu_phenology_b_i > 0:
-                    init_threshold = 0
-                    mu_threshold_i = 0
-                else:
-                    init_threshold = 7
-                    mu_threshold_i = 0.1
+                if mu_depth_slope_i > 0 and mu_depth_i == 0:
+                    continue
+
 
                 for change_i in temp_change:
                     for rep_i in range(0,nrep):
