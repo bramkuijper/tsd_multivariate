@@ -959,7 +959,7 @@ void TSDSeasonal::write_data()
 
 void TSDSeasonal::write_headers()
 {
-    data_file << "time;a;var_a;b;var_b;phenology_a;var_phenology_a;phenology_b;var_phenology_b;depth;var_depth;depth_slope;var_depth_slope;tmax;var_tmax;time_threshold;var_time_threshold;"
+    data_file << "time;a;var_a;b;var_b;depth;var_depth;depth_slope;var_depth_slope;phenology_a;var_phenology_a;phenology_b;var_phenology_b;tmax;var_tmax;time_threshold;var_time_threshold;"
         << "surviving_male_juvs;surviving_female_juvs;" 
         << "surviving_male_adults;surviving_female_adults;"  
         << "available_males;available_females;" 
